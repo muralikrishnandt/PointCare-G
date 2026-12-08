@@ -1,0 +1,18 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.idea/
+.vscode/
+*.log
+playwright-report/
+test-results/
+# Runtime fill-error captures (not the docs UI shots)
+screenshots/
+downloads/
+.DS_Store

@@ -1,0 +1,238 @@
+"""Exact Add Member option catalogs for fill automation.
+
+Source of truth PDF: docs/PointCare_Add_Member_Form_Analysis.pdf
+"""
+
+HOUSEHOLD_ROLES = [
+    "Child",
+    "Domestic Partner",
+    "Head of Household",
+    "Non-Dependent",
+    "Other Dependent",
+    "Spouse",
+]
+
+SEX_OPTIONS = ["Female", "Male", "Other"]
+
+CONTACT_METHODS = [
+    "Email",
+    "SMS",
+    "Cell Phone",
+    "Home Phone",
+    "Mail Delivery",
+    "Not Available",
+]
+
+PATIENT_TYPES = ["Anchored", "New", "Returning"]
+
+REFERRED_BY = [
+    "INTERNAL REFERRAL",
+    "OUTSIDE AGENCY",
+    "OUTREACH EVENT",
+    "OTHER",
+]
+
+ADDRESS_AVAILABLE = ["Yes", "No"]
+
+# US states + territories (two-letter codes as shown in State dropdown)
+US_STATES = [
+    "AK", "AL", "AR", "AS", "AZ", "CA", "CO", "CT", "DC", "DE",
+    "FL", "FM", "GA", "GU", "HI", "IA", "ID", "IL", "IN", "KS",
+    "KY", "LA", "MA", "MD", "ME", "MH", "MI", "MN", "MO", "MP",
+    "MS", "MT", "NC", "ND", "NE", "NH", "NJ", "NM", "NV", "NY",
+    "OH", "OK", "OR", "PA", "PR", "PW", "RI", "SC", "SD", "TN",
+    "TX", "UT", "VA", "VI", "VT", "WA", "WI", "WV", "WY",
+]
+
+ETHNICITIES = [
+    "Hispanic or Latino",
+    "Mexican or Mexican American - Chicano",
+    "White not Hispanic",
+    "Black or African American",
+    "Other",
+    "Decline to Specify",
+    "Asian / Pacific Islander",
+    "Native American or Alaskan Native",
+]
+
+FACILITIES = [
+    "BACH Aborn Clinic",
+    "BACH Andrew Hill High School Clinic",
+    "BACH BILLING",
+    "BACH Family Clinic",
+    "BACH Gilroy Clinic",
+    "BACH Glenview Elementary School Clinic",
+    "BACH Independence High School Clinic",
+    "BACH Irvington Dave Clinic",
+    "BACH Irvington Dave Clinic II",
+    "BACH La Pala Clinic",
+    "BACH Liberty Clinic",
+    "BACH Main Street Village Clinic",
+    "BACH MCKEE ROAD CLINIC",
+    "BACH Momentum Clinic - Alameda",
+    "BACH Monterey Plaza Clinic",
+    "BACH Montpelier Clinic",
+    "BACH Mowry I Clinic",
+    "BACH Mowry II Clinic",
+    "BACH Mt Pleasant High School Clinic",
+    "BACH ROI LOCATION",
+    "BACH Silver Creek High School Clinic",
+    "BACH Story Road Clinic",
+    "BACH Yerba Buena High School Clinic",
+    "Bay Area Community Health",
+]
+
+LANGUAGES = [
+    "English",
+    "Spanish",
+    "Polish",
+    "Afrikaans",
+    "Albanian",
+    "Amharic",
+    "Arabic",
+    "Armenian",
+    "Azerbaijani",
+    "Basque",
+    "Belarusian",
+    "Bengali",
+    "Bosnian",
+    "Bulgarian",
+    "Cambodian",
+    "Cantonese",
+    "Catalan",
+    "Cebuano",
+    "Chichewa",
+    "Chinese (Simplified)",
+    "Chinese (Traditional)",
+    "Chiuchow",
+    "Corsican",
+    "Croatian",
+    "Czech",
+    "Danish",
+    "Dutch",
+    "Esperanto",
+    "Estonian",
+    "Filipino",
+    "Finnish",
+    "French",
+    "Frisian",
+    "Galician",
+    "Georgian",
+    "German",
+    "Greek",
+    "Gujarati",
+    "Haitian Creole",
+    "Hausa",
+    "Hawaiian",
+    "Hebrew",
+    "Hindi",
+    "Hmong",
+    "Hungarian",
+    "Icelandic",
+    "Igbo",
+    "Indonesian",
+    "Irish",
+    "Italian",
+    "Japanese",
+    "Javanese",
+    "Kannada",
+    "Kazakh",
+    "Khmer",
+    "Kinyarwanda",
+    "Korean",
+    "Kurdish (Kurmanji)",
+    "Kyrgyz",
+    "Lao",
+    "Latin",
+    "Latvian",
+    "Lithuanian",
+    "Luxembourgish",
+    "Macedonian",
+    "Malagasy",
+    "Malay",
+    "Malayalam",
+    "Maltese",
+    "Mandarin",
+    "Maori",
+    "Marathi",
+    "Mongolian",
+    "Myanmar (Burmese)",
+    "Nepali",
+    "Norwegian",
+    "Odia (Oriya)",
+    "Pashto",
+    "Persian",
+    "Portuguese",
+    "Punjabi",
+    "Romanian",
+    "Russian",
+    "Samoan",
+    "Scots Gaelic",
+    "Serbian",
+    "Sesotho",
+    "Shona",
+    "Sindhi",
+    "Sinhala",
+    "Slovak",
+    "Slovenian",
+    "Somali",
+    "Sundanese",
+    "Swahili",
+    "Swedish",
+    "Taishan",
+    "Tajik",
+    "Tamil",
+    "Tatar",
+    "Telugu",
+    "Thai",
+    "Turkish",
+    "Turkmen",
+    "Ukrainian",
+    "Urdu",
+    "Uyghur",
+    "Uzbek",
+    "Vietnamese",
+    "Welsh",
+    "Xhosa",
+    "Yiddish",
+    "Yoruba",
+    "Zulu",
+]
+
+# Form sections in UI order
+SECTIONS = ["Personal", "Contact", "Home Address", "Additional"]
+
+REQUIRED_PERSONAL = ["First Name", "Last Name", "DOB"]
+
+FIELD_HINTS = {
+    "SSN": "Delimited ___-__-____ — digits stay visible (not asterisk-masked)",
+    "DOB": "mm-dd-yyyy",
+    "Deceased Date": "mm-dd-yyyy — when Deceased checked",
+    "Home Phone": "___-___-____",
+    "Cell Phone": "___-___-____",
+    "Work Phone": "___-___-____",
+}
+
+
+def catalogs() -> dict:
+    return {
+        "sections": SECTIONS,
+        "required_personal": REQUIRED_PERSONAL,
+        "field_hints": FIELD_HINTS,
+        "household_roles": HOUSEHOLD_ROLES,
+        "sex": SEX_OPTIONS,
+        "contact_methods": CONTACT_METHODS,
+        "address_available": ADDRESS_AVAILABLE,
+        "states": US_STATES,
+        "patient_types": PATIENT_TYPES,
+        "referred_by": REFERRED_BY,
+        "ethnicities": ETHNICITIES,
+        "facilities": FACILITIES,
+        "languages": LANGUAGES,
+        "counts": {
+            "languages": len(LANGUAGES),
+            "facilities": len(FACILITIES),
+            "ethnicities": len(ETHNICITIES),
+            "states": len(US_STATES),
+        },
+    }

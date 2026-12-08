@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Medicaid Assist · PointCare</title>
+  <style>
+    :root {
+      --brand: #1e5bb8;
+      --brand-deep: #154a96;
+      --brand-soft: #e8f0fb;
+      --sidebar: #eef4fb;
+      --ink: #1a2332;
+      --muted: #6b7a90;
+      --line: #dde5ef;
+      --bg: #f7f9fc;
+      --white: #ffffff;
+      --ok: #0f7a45;
+      --ok-bg: #e8f7ef;
+      --danger: #c62828;
+      --danger-bg: #fdecea;
+      --shadow: 0 1px 2px rgba(20, 40, 80, 0.04);
+      --sidebar-w: 232px;
+      --font: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    a { color: var(--brand); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .app {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) 1fr;
+      min-height: 100vh;
+    }
+
+    /* ---- Sidebar ---- */
+    .sidebar {
+      background: var(--sidebar);
+      border-right: 1px solid var(--line);
+      padding: 1.1rem 0.85rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 0.35rem 0.55rem 1rem;
+      border-bottom: 1px solid #d5e2f2;
+    }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      flex: 0 0 auto;
+    }
+    .brand-text { min-width: 0; }
+    .brand-name {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--brand-deep);
+      line-height: 1.25;
+      text-transform: uppercase;
+    }
+    .brand-sub {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #5b7fb5;
+      margin-top: 0.15rem;
+    }
+    .nav { display: flex; flex-direction: column; gap: 0.3rem; }
+    .nav button {
+      border: 0;
+      background: transparent;
+      text-align: left;
+      padding: 0.72rem 0.9rem;
+      border-radius: 999px;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+    .nav button:hover { background: rgba(255,255,255,0.65); }
+    .nav button.active {
+      background: var(--brand);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(30, 91, 184, 0.28);
+    }
+    .nav svg { width: 18px; height: 18px; flex: 0 0 auto; opacity: 0.95; }
+
+    /* ---- Main ---- */
+    .main { display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.85rem 1.5rem;
+      background: var(--white);
+      border-bottom: 1px solid var(--line);
+    }
+    .bell {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: #fff;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+    }
+    .bell-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      background: #e53935;
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 700;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      padding: 0 4px;
+    }
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0.25rem 0.7rem 0.25rem 0.3rem;
+      background: #fff;
+    }
+    .avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--brand-soft);
+      color: var(--brand-deep);
+      display: grid;
+      place-items: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+    .user-email { font-size: 0.82rem; color: var(--ink); }
+
+    .content { padding: 1.35rem 1.5rem 2rem; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .page-head h1 {
+      margin: 0;
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .page-head p {
+      margin: 0.35rem 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+      margin: 1.15rem 0 0.9rem;
+    }
+    .search {
+      flex: 1 1 240px;
+      max-width: 360px;
+      position: relative;
+    }
+    .search svg {
+      position: absolute;
+      left: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--muted);
+    }
+    .search input {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0.65rem 0.75rem 0.65rem 2.2rem;
+      background: #fff;
+      outline: none;
+    }
+    .search input:focus { border-color: #9bb8e0; box-shadow: 0 0 0 3px rgba(30,91,184,0.12); }
+
+    .btn {
+      border: 0;
+      border-radius: 8px;
+      padding: 0.62rem 0.95rem;
+      font-weight: 700;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      white-space: nowrap;
+    }
+    .btn svg { width: 16px; height: 16px; }
+    .btn-primary { background: var(--brand); color: #fff; }
+    .btn-primary:hover { background: var(--brand-deep); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-soft { background: var(--brand-soft); color: var(--brand-deep); }
+    .btn-soft:hover { background: #d9e7f8; }
+    .btn-ghost {
+      background: #fff;
+      border: 1px solid var(--line);
+      color: var(--ink);
+    }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); }
+
+    .table-card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    table.patients {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    table.patients th,
+    table.patients td {
+      padding: 0.85rem 0.9rem;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: middle;
+    }
+    table.patients th {
+      background: #f4f8fc;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: none;
+      white-space: nowrap;
+    }
+    table.patients tr:last-child td { border-bottom: 0; }
+    table.patients tbody tr:hover { background: #f8fbff; }
+    .name-link { font-weight: 600; color: var(--brand); }
+    .empty {
+      padding: 2.5rem 1rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-weight: 600;
+      font-size: 0.86rem;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #9aa8bc;
+    }
+    .status.completed .dot { background: var(--ok); }
+    .status.completed { color: var(--ok); }
+    .status.calling .dot { background: var(--brand); }
+    .status.calling { color: var(--brand); }
+    .status.failed .dot,
+    .status.not-attended .dot { background: var(--danger); }
+    .status.failed,
+    .status.not-attended { color: var(--danger); }
+    .source {
+      display: inline-block;
+      background: var(--brand-soft);
+      color: var(--brand-deep);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+    }
+    .row-menu {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 1.2rem;
+      line-height: 1;
+      padding: 0.2rem 0.4rem;
+      border-radius: 6px;
+    }
+    .row-menu:hover { background: #eef3f8; color: var(--ink); }
+
+    .pager {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.75rem 1rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    .pager select {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 0.25rem 0.4rem;
+      background: #fff;
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      padding: 1.35rem 1.4rem;
+      max-width: 720px;
+    }
+    .card h2 { margin: 0 0 0.35rem; font-size: 1.2rem; }
+    .card .lede { margin: 0 0 1rem; color: var(--muted); font-size: 0.92rem; }
+    .field { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.9rem; }
+    .field label { font-size: 0.82rem; font-weight: 700; }
+    .field .req { color: var(--danger); }
+    .field input, .field select {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0.7rem 0.8rem;
+      outline: none;
+      width: 100%;
+    }
+    .field input:focus, .field select:focus {
+      border-color: #9bb8e0;
+      box-shadow: 0 0 0 3px rgba(30,91,184,0.12);
+    }
+    .hint { font-size: 0.8rem; color: var(--muted); margin-top: 0.25rem; }
+    .phone-row { display: grid; grid-template-columns: 110px 1fr; gap: 0.5rem; }
+    .banner {
+      display: none;
+      margin-top: 0.9rem;
+      padding: 0.75rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+    .banner.show { display: block; }
+    .banner.ok { background: var(--ok-bg); color: var(--ok); }
+    .banner.err { background: var(--danger-bg); color: var(--danger); }
+    .banner.info { background: var(--brand-soft); color: var(--brand-deep); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 30, 55, 0.42);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 40;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(520px, 100%);
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 20px 50px rgba(15, 30, 55, 0.25);
+      padding: 1.35rem 1.4rem 1.2rem;
+    }
+    .modal h2 { margin: 0 0 0.25rem; font-size: 1.25rem; }
+    .modal .lede { margin: 0 0 1rem; color: var(--muted); font-size: 0.9rem; }
+    .modal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem 0.85rem;
+    }
+    .modal-grid .full { grid-column: 1 / -1; }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.6rem;
+      margin-top: 1rem;
+    }
+
+    .live-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.85rem;
+      margin-top: 1rem;
+    }
+    .stat {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 1rem 1.1rem;
+    }
+    .stat .label { color: var(--muted); font-size: 0.82rem; font-weight: 600; }
+    .stat .value { font-size: 1.35rem; font-weight: 800; margin-top: 0.35rem; color: var(--brand-deep); }
+
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { border-right: 0; border-bottom: 1px solid var(--line); }
+      .nav { flex-direction: row; flex-wrap: wrap; }
+      .modal-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="24" fill="#dce9f8"/>
+          <circle cx="16" cy="18" r="5" fill="#1e5bb8"/>
+          <circle cx="32" cy="18" r="5" fill="#1e5bb8"/>
+          <circle cx="24" cy="15" r="5.5" fill="#154a96"/>
+          <path d="M8 36c1.5-6 5.5-9 8-9s5.2 2 6.5 5c1.3-3 3.8-5 6.5-5s6.5 3 8 9" fill="#1e5bb8"/>
+        </svg>
+        <div class="brand-text">
+          <div class="brand-name">AI Medicaid<br/>Assist</div>
+          <div class="brand-sub">PointCare</div>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Primary">
+        <button type="button" class="active" data-view="patients">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Patients
+        </button>
+        <button type="button" data-view="calls">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.77.62 2.6a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.48-1.19a2 2 0 0 1 2.11-.45c.83.29 1.7.5 2.6.62A2 2 0 0 1 22 16.92z"/></svg>
+          Calls
+        </button>
+        <button type="button" data-view="live">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+          Live monitoring
+        </button>
+        <button type="button" data-view="analytics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5M10 19V9M16 19v-6M22 19V7"/></svg>
+          Analytics
+        </button>
+        <button type="button" data-view="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Settings
+        </button>
+      </nav>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <button type="button" class="bell" aria-label="Notifications">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="bell-badge" id="notif-count">0</span>
+        </button>
+        <div class="user-chip">
+          <div class="avatar">AD</div>
+          <div class="user-email">admin@dataterrain.com</div>
+        </div>
+      </header>
+
+      <div class="content">
+        <!-- Patients -->
+        <section id="view-patients" class="panel active">
+          <div class="page-head">
+            <h1>Patients</h1>
+            <p>Place an Add Member outreach call. Patient records are not listed on this screen.</p>
+          </div>
+          <div class="toolbar">
+            <div class="search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+              <input id="search" type="search" placeholder="Search by" />
+            </div>
+            <button type="button" class="btn btn-ghost" id="btn-dates" title="Filter">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              All dates
+            </button>
+            <button type="button" class="btn btn-soft" id="btn-import" title="Import coming soon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+            </button>
+            <button type="button" class="btn btn-primary" id="btn-add">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              Add Patient
+            </button>
+          </div>
+          <div id="patients-banner" class="banner" role="status" aria-live="polite"></div>
+          <div class="table-card">
+            <div id="patients-empty" class="empty">No patient records are shown here. Click <strong>Add Patient</strong> to place an Add Member call.</div>
+            <div id="patients-wrap" style="display:none; overflow:auto;">
+              <table class="patients" aria-label="Patients">
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Reason for call</th>
+                    <th>Date of birth</th>
+                    <th>Doctor</th>
+                    <th>Created</th>
+                    <th>Status</th>
+                    <th>Source</th>
+                  </tr>
+                </thead>
+                <tbody id="patients-body"></tbody>
+              </table>
+            </div>
+            <div class="pager" id="patients-pager" style="display:none;">
+              <span>Rows per page:
+                <select id="rows-per-page">
+                  <option>10</option>
+                  <option>25</option>
+                  <option>50</option>
+                </select>
+              </span>
+              <span id="page-label">0-0 of 0</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Calls -->
+        <section id="view-calls" class="panel">
+          <div class="page-head">
+            <h1>Calls</h1>
+            <p>Outbound Add Member calls placed from this console.</p>
+          </div>
+          <div class="toolbar">
+            <button type="button" class="btn btn-ghost" id="btn-clear-calls">Clear call log</button>
+          </div>
+          <div class="table-card" style="margin-top:0.5rem;">
+            <div id="calls-empty" class="empty">No calls yet.</div>
+            <div id="calls-wrap" style="display:none; overflow:auto;">
+              <table class="patients">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Call ID</th>
+                    <th>When</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="calls-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Live -->
+        <section id="view-live" class="panel">
+          <div class="page-head">
+            <h1>Live monitoring</h1>
+            <p>Current PointCare Add Member browser session.</p>
+          </div>
+          <div class="live-grid">
+            <div class="stat"><div class="label">Session status</div><div class="value" id="live-status">—</div></div>
+            <div class="stat"><div class="label">Call ID</div><div class="value" id="live-call" style="font-size:1rem;">—</div></div>
+            <div class="stat"><div class="label">First name ready</div><div class="value" id="live-ready">—</div></div>
+          </div>
+          <div class="toolbar">
+            <button type="button" class="btn btn-soft" id="btn-refresh-live">Refresh</button>
+          </div>
+          <div id="live-banner" class="banner" role="status"></div>
+        </section>
+
+        <!-- Analytics -->
+        <section id="view-analytics" class="panel">
+          <div class="page-head">
+            <h1>Analytics</h1>
+            <p>Quick counts from this browser session.</p>
+          </div>
+          <div class="live-grid">
+            <div class="stat"><div class="label">Patients</div><div class="value" id="an-patients">0</div></div>
+            <div class="stat"><div class="label">Calls placed</div><div class="value" id="an-calls">0</div></div>
+            <div class="stat"><div class="label">Completed</div><div class="value" id="an-done">0</div></div>
+            <div class="stat"><div class="label">Not attended</div><div class="value" id="an-missed">0</div></div>
+          </div>
+        </section>
+
+        <!-- Settings -->
+        <section id="view-settings" class="panel">
+          <div class="page-head">
+            <h1>Settings</h1>
+            <p>API token used to place outbound calls (same as Postman <code>X-Pointcare-Token</code>).</p>
+          </div>
+          <div class="card" style="margin-top:1rem;">
+            <h2>API access</h2>
+            <p class="lede">Stored only in this browser session. On localhost the token can be loaded from the server automatically.</p>
+            <div class="field">
+              <label for="api_token">PointCare API token <span class="req">*</span></label>
+              <input id="api_token" type="password" autocomplete="off" placeholder="Paste POINTCARE_API_TOKEN" />
+              <div class="hint">Required to call POST /calls/outbound from this UI.</div>
+            </div>
+            <div style="display:flex; gap:0.55rem; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" id="btn-save-token">Save token</button>
+              <button type="button" class="btn btn-soft" id="btn-load-local">Load from server (localhost)</button>
+            </div>
+            <div id="settings-banner" class="banner" role="status"></div>
+          </div>
+          <div class="card" style="margin-top:1rem;">
+            <h2>Organization</h2>
+            <p class="lede" style="margin:0;">AI Medicaid Assist · PointCare Add Member</p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="add-modal" role="dialog" aria-modal="true" aria-labelledby="add-title">
+    <div class="modal">
+      <h2 id="add-title">Add Patient</h2>
+      <p class="lede">Places an outbound Add Member call and opens PointCare for live fill.</p>
+      <form id="add-form" novalidate>
+        <div class="modal-grid">
+          <div class="field">
+            <label for="first_name">First name <span class="req">*</span></label>
+            <input id="first_name" required placeholder="John" />
+          </div>
+          <div class="field">
+            <label for="last_name">Last name <span class="req">*</span></label>
+            <input id="last_name" required placeholder="Test" />
+          </div>
+          <div class="field full">
+            <label for="phone_local">Phone <span class="req">*</span></label>
+            <div class="phone-row">
+              <select id="phone_cc" aria-label="Country code">
+                <option value="+1">🇺🇸 +1</option>
+                <option value="+91">🇮🇳 +91</option>
+              </select>
+              <input id="phone_local" inputmode="tel" required placeholder="(302) 555-0199" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="reason">Reason for call</label>
+            <input id="reason" placeholder="e.g. Annual Wellness" />
+          </div>
+          <div class="field">
+            <label for="doctor">Doctor</label>
+            <input id="doctor" placeholder="Optional" />
+          </div>
+          <div class="field full">
+            <label for="dob">Date of birth</label>
+            <input id="dob" placeholder="Jan 1, 2000 (optional)" />
+          </div>
+        </div>
+        <div id="add-banner" class="banner" role="status"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="btn-cancel-add">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-start-call">Add &amp; call</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const PATIENTS_KEY = "bach_pc_patients_v1";
+      const CALLS_KEY = "bach_pc_calls_v1";
+      const TOKEN_KEY = "bach_pc_api_token";
+
+      const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+      // Patients screen stays empty — place calls via Add Patient; do not list records.
+      try {
+        sessionStorage.removeItem("bach_gic_patients_v1");
+        sessionStorage.removeItem(PATIENTS_KEY);
+      } catch (_) {}
+      let patients = [];
+      let calls = loadJson(CALLS_KEY, []);
+      // Migrate token from prior Gap In Care key if needed.
+      if (!sessionStorage.getItem(TOKEN_KEY)) {
+        const legacy = sessionStorage.getItem("bach_gic_api_token");
+        if (legacy) sessionStorage.setItem(TOKEN_KEY, legacy);
+      }
+      let page = 0;
+
+      function loadJson(key, fallback) {
+        try {
+          const raw = sessionStorage.getItem(key);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : fallback;
+        } catch (_) {
+          return fallback;
+        }
+      }
+      function savePatients() {
+        // Intentionally do not persist or display patient rows on this screen.
+        patients = [];
+        try {
+          sessionStorage.removeItem(PATIENTS_KEY);
+        } catch (_) {}
+      }
+      function saveCalls() {
+        sessionStorage.setItem(CALLS_KEY, JSON.stringify(calls.slice(0, 200)));
+      }
+      function getToken() {
+        return (sessionStorage.getItem(TOKEN_KEY) || "").trim();
+      }
+      function setToken(value) {
+        sessionStorage.setItem(TOKEN_KEY, (value || "").trim());
+      }
+
+      function digitsOnly(s) {
+        return String(s || "").replace(/\D/g, "");
+      }
+      function buildE164() {
+        const cc = (document.getElementById("phone_cc").value || "+1").replace(/\D/g, "") || "1";
+        let local = digitsOnly(document.getElementById("phone_local").value);
+        if (local.length === 11 && local.startsWith("1") && cc === "1") local = local.slice(1);
+        if (local.length === 12 && local.startsWith("91") && cc === "91") local = local.slice(2);
+        return "+" + cc + local;
+      }
+      function formatPhone(e164) {
+        const d = digitsOnly(e164);
+        if (d.length === 11 && d.startsWith("1")) {
+          return `+1 (${d.slice(1,4)}) ${d.slice(4,7)}-${d.slice(7)}`;
+        }
+        if (d.length === 12 && d.startsWith("91")) {
+          return `+91 ${d.slice(2,7)} ${d.slice(7)}`;
+        }
+        return e164 || "—";
+      }
+      function formatWhen(iso) {
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return "—";
+        const h = d.getHours();
+        const m = String(d.getMinutes()).padStart(2, "0");
+        const ampm = h >= 12 ? "PM" : "AM";
+        const hh = ((h + 11) % 12) + 1;
+        return `${months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}, ${hh}:${m} ${ampm}`;
+      }
+      function escapeHtml(s) {
+        return String(s || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+      function setBanner(el, kind, html) {
+        if (!el) return;
+        el.className = "banner show " + (kind || "info");
+        el.innerHTML = html || "";
+      }
+      function clearBanner(el) {
+        if (!el) return;
+        el.className = "banner";
+        el.innerHTML = "";
+      }
+
+      /* ---- Navigation ---- */
+      const navButtons = Array.from(document.querySelectorAll(".nav button"));
+      navButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const view = btn.dataset.view;
+          navButtons.forEach((b) => b.classList.toggle("active", b === btn));
+          document.querySelectorAll(".panel").forEach((p) => {
+            p.classList.toggle("active", p.id === "view-" + view);
+          });
+          if (view === "live") refreshLive();
+          if (view === "analytics") renderAnalytics();
+          if (view === "calls") renderCalls();
+        });
+      });
+
+      /* ---- Patients table ---- */
+      const searchInput = document.getElementById("search");
+      const rowsPerPage = document.getElementById("rows-per-page");
+      searchInput.addEventListener("input", () => { page = 0; renderPatients(); });
+      rowsPerPage.addEventListener("change", () => { page = 0; renderPatients(); });
+
+      function filteredPatients() {
+        const q = searchInput.value.trim().toLowerCase();
+        if (!q) return patients.slice();
+        return patients.filter((p) => {
+          const blob = [p.name, p.phone, p.reason, p.doctor, p.dob, p.status, p.source]
+            .join(" ")
+            .toLowerCase();
+          return blob.includes(q);
+        });
+      }
+
+      function statusClass(status) {
+        const key = String(status || "").toLowerCase();
+        if (key.includes("complet") || key === "successful") return "completed";
+        if (key.includes("calling") || key.includes("progress")) return "calling";
+        if (key.includes("not") || key.includes("fail") || key.includes("no answer")) return "not-attended";
+        return "";
+      }
+
+      function renderPatients() {
+        patients = [];
+        const empty = document.getElementById("patients-empty");
+        const wrap = document.getElementById("patients-wrap");
+        const pager = document.getElementById("patients-pager");
+        const body = document.getElementById("patients-body");
+        document.getElementById("notif-count").textContent = "0";
+        empty.style.display = "block";
+        wrap.style.display = "none";
+        pager.style.display = "none";
+        body.innerHTML = "";
+      }
+
+      document.getElementById("patients-body").addEventListener("click", async (ev) => {
+        const action = ev.target.closest("[data-action]");
+        if (!action) return;
+        ev.preventDefault();
+        const row = ev.target.closest("tr");
+        const id = row && row.dataset.id;
+        const patient = patients.find((p) => p.id === id);
+        if (!patient) return;
+        if (action.dataset.action === "recall") {
+          await placeCallForPatient(patient, document.getElementById("patients-banner"));
+        }
+      });
+
+      function renderCalls() {
+        const empty = document.getElementById("calls-empty");
+        const wrap = document.getElementById("calls-wrap");
+        const body = document.getElementById("calls-body");
+        if (!calls.length) {
+          empty.style.display = "block";
+          wrap.style.display = "none";
+          return;
+        }
+        empty.style.display = "none";
+        wrap.style.display = "block";
+        body.innerHTML = calls
+          .slice()
+          .reverse()
+          .map((c) => {
+            const st = statusClass(c.status);
+            return (
+              `<tr>` +
+              `<td>${escapeHtml(c.name)}</td>` +
+              `<td>${escapeHtml(formatPhone(c.phone))}</td>` +
+              `<td><code>${escapeHtml(c.call_id || "—")}</code></td>` +
+              `<td>${escapeHtml(formatWhen(c.when_iso))}</td>` +
+              `<td><span class="status ${st}"><span class="dot"></span>${escapeHtml(c.status || "—")}</span></td>` +
+              `</tr>`
+            );
+          })
+          .join("");
+      }
+
+      function renderAnalytics() {
+        document.getElementById("an-patients").textContent = "0";
+        document.getElementById("an-calls").textContent = String(calls.length);
+        document.getElementById("an-done").textContent = String(
+          calls.filter((c) => /complet|success/i.test(c.status || "")).length
+        );
+        document.getElementById("an-missed").textContent = String(
+          calls.filter((c) => /not attended|fail|no answer/i.test(c.status || "")).length
+        );
+      }
+
+      /* ---- Live session ---- */
+      async function refreshLive() {
+        const banner = document.getElementById("live-banner");
+        clearBanner(banner);
+        try {
+          const res = await fetch("/calls/live", {
+            headers: apiHeaders(false),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.detail || res.statusText);
+          document.getElementById("live-status").textContent = data.status || "—";
+          document.getElementById("live-call").textContent = data.call_id || "—";
+          document.getElementById("live-ready").textContent =
+            data.first_name_ready ? "Yes" : "No";
+        } catch (err) {
+          setBanner(banner, "err", err.message || "Could not load live session.");
+        }
+      }
+      document.getElementById("btn-refresh-live").addEventListener("click", refreshLive);
+
+      /* ---- Settings / auth ---- */
+      function apiHeaders(json) {
+        const headers = { Accept: "application/json" };
+        if (json) headers["Content-Type"] = "application/json";
+        const token = getToken();
+        if (token) headers["X-Pointcare-Token"] = token;
+        return headers;
+      }
+
+      document.getElementById("api_token").value = getToken();
+      document.getElementById("btn-save-token").addEventListener("click", () => {
+        const value = document.getElementById("api_token").value.trim();
+        if (!value) {
+          setBanner(document.getElementById("settings-banner"), "err", "Token is required.");
+          return;
+        }
+        setToken(value);
+        setBanner(
+          document.getElementById("settings-banner"),
+          "ok",
+          "Token saved for this browser session."
+        );
+      });
+      document.getElementById("btn-load-local").addEventListener("click", async () => {
+        const banner = document.getElementById("settings-banner");
+        try {
+          const res = await fetch("/ui/local-token");
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.detail || "Only available on localhost.");
+          if (!data.token) throw new Error("Server has no POINTCARE_API_TOKEN configured.");
+          document.getElementById("api_token").value = data.token;
+          setToken(data.token);
+          setBanner(banner, "ok", "Loaded API token from local server.");
+        } catch (err) {
+          setBanner(banner, "err", err.message || "Failed to load token.");
+        }
+      });
+
+      /* ---- Add patient modal / outbound ---- */
+      const modal = document.getElementById("add-modal");
+      const addForm = document.getElementById("add-form");
+      const addBanner = document.getElementById("add-banner");
+      const submitBtn = document.getElementById("btn-start-call");
+
+      function openModal() {
+        clearBanner(addBanner);
+        modal.classList.add("open");
+        document.getElementById("first_name").focus();
+      }
+      function closeModal() {
+        modal.classList.remove("open");
+        addForm.reset();
+        clearBanner(addBanner);
+      }
+      document.getElementById("btn-add").addEventListener("click", openModal);
+      document.getElementById("btn-cancel-add").addEventListener("click", closeModal);
+      modal.addEventListener("click", (ev) => {
+        if (ev.target === modal) closeModal();
+      });
+      document.addEventListener("keydown", (ev) => {
+        if (ev.key === "Escape" && modal.classList.contains("open")) closeModal();
+      });
+
+      async function placeOutbound(phone, name) {
+        const token = getToken();
+        if (!token) {
+          throw new Error("Set your API token in Settings first (same as Postman X-Pointcare-Token).");
+        }
+        const res = await fetch("/calls/outbound", {
+          method: "POST",
+          headers: apiHeaders(true),
+          body: JSON.stringify({ phone_number: phone, name: name }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const detail = data.detail || data.error || data.message || res.statusText;
+          throw new Error(typeof detail === "string" ? detail : JSON.stringify(detail));
+        }
+        return data;
+      }
+
+      async function placeCallForPatient(patient, bannerEl) {
+        try {
+          setBanner(bannerEl, "info", `Calling <strong>${escapeHtml(patient.name)}</strong>…`);
+          const data = await placeOutbound(patient.phone, patient.name);
+          patient.status = "Calling";
+          patient.call_id = data.call_id || patient.call_id || "";
+          patient.created = patient.created || new Date().toISOString();
+          savePatients();
+          calls.push({
+            name: patient.name,
+            phone: patient.phone,
+            call_id: data.call_id || "",
+            when_iso: new Date().toISOString(),
+            status: "Calling",
+          });
+          saveCalls();
+          renderPatients();
+          renderCalls();
+          setBanner(
+            bannerEl,
+            "ok",
+            `Call placed for <strong>${escapeHtml(patient.name)}</strong>` +
+              (data.call_id ? ` · <code>${escapeHtml(data.call_id)}</code>` : "") +
+              ". PointCare prepares in the background."
+          );
+        } catch (err) {
+          setBanner(bannerEl, "err", err.message || "Failed to place call.");
+        }
+      }
+
+      addForm.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const first = document.getElementById("first_name").value.trim();
+        const last = document.getElementById("last_name").value.trim();
+        const phone = buildE164();
+        const reason = document.getElementById("reason").value.trim() || "Add Member";
+        const doctor = document.getElementById("doctor").value.trim();
+        const dob = document.getElementById("dob").value.trim();
+
+        if (!first || !last) {
+          setBanner(addBanner, "err", "First name and last name are required.");
+          return;
+        }
+        if (digitsOnly(phone).length < 10) {
+          setBanner(addBanner, "err", "Enter a valid phone number (at least 10 digits).");
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Calling…";
+        setBanner(addBanner, "info", "Placing outbound call…");
+
+        try {
+          const name = (first + " " + last).replace(/\s+/g, " ").trim();
+          const data = await placeOutbound(phone, name);
+          const whenIso = new Date().toISOString();
+          calls.push({
+            name,
+            phone,
+            call_id: data.call_id || "",
+            when_iso: whenIso,
+            status: "Calling",
+          });
+          saveCalls();
+          renderPatients();
+          renderCalls();
+          setBanner(
+            addBanner,
+            "ok",
+            `Call started for <strong>${escapeHtml(name)}</strong>` +
+              (data.call_id ? ` · <code>${escapeHtml(data.call_id)}</code>` : "")
+          );
+          setTimeout(closeModal, 900);
+          setBanner(
+            document.getElementById("patients-banner"),
+            "ok",
+            `Call placed for <strong>${escapeHtml(name)}</strong>. Answer on the phone — Kyle from AI Medicaid Assist fills PointCare live.`
+          );
+        } catch (err) {
+          setBanner(addBanner, "err", err.message || "Failed to place call.");
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Add & call";
+        }
+      });
+
+      document.getElementById("btn-clear-calls").addEventListener("click", () => {
+        calls = [];
+        saveCalls();
+        renderCalls();
+      });
+      document.getElementById("btn-import").addEventListener("click", () => {
+        setBanner(
+          document.getElementById("patients-banner"),
+          "info",
+          "Excel import is not wired yet — use <strong>Add Patient</strong> for single calls."
+        );
+      });
+
+      /* ---- Boot ---- */
+      async function bootstrapToken() {
+        if (getToken()) return;
+        try {
+          const res = await fetch("/ui/local-token");
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data && data.token) {
+            setToken(data.token);
+            document.getElementById("api_token").value = data.token;
+          }
+        } catch (_) {}
+      }
+
+      bootstrapToken().then(() => {
+        renderPatients();
+        renderCalls();
+        renderAnalytics();
+        if (!getToken()) {
+          setBanner(
+            document.getElementById("patients-banner"),
+            "info",
+            "Open <strong>Settings</strong> and save your API token (or Load from server on localhost) before adding a patient."
+          );
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
